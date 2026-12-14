@@ -1,0 +1,27 @@
+
+name: SQLite Benchmark
+
+on:
+  workflow_dispatch:
+
+jobs:
+  benchmark:
+    runs-on: windows-latest
+
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Installer .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Compiler le projet net472
+        run: dotnet build SQLiteBenchmark.csproj -c Release
+
+      - name: Tester SQLite classique
+        run: dotnet run --project SQLiteBenchmark.csproj -c Release --no-build -- plain
+
+      - name: Tester SQLite chiffre
+        run: dotnet run --project SQLiteBenchmark.csproj -c Release --no-build -- cipher
