@@ -286,75 +286,7 @@ if (chiffre)
     else
         Console.WriteLine("ATTENTION : VERIFICATION ECHOUEE") ;
 }
-           
-if (chiffre)
-{
-    Console.WriteLine();
-    Console.WriteLine("=== VERIFICATION DU CHIFFREMENT ===");
-
-    // Test 1 : vérifier l'en-tête du fichier
-    byte[] header = new byte[16];
-
-    using (var fs = File.OpenRead(chemin))
-    {
-        fs.Read(header, 0, header.Length);
-    }
-
-    string signature = Encoding.ASCII.GetString(header);
-
-    bool sqliteVisible = signature.StartsWith("SQLite format 3");
-
-    Console.WriteLine(
-        "Signature SQLite visible : " + sqliteVisible);
-
-    // Test 2 : essayer un mauvais mot de passe
-    bool mauvaisMotDePasseRefuse = false;
-
-    try
-    {
-        using (var test = new SqliteConnection(
-            "Data Source=" + chemin))
-        {
-            test.Open();
-
-            using (var cmd = test.CreateCommand())
-            {
-                cmd.CommandText =
-                    "PRAGMA cipher = 'sqlcipher'";
-                cmd.ExecuteNonQuery();
-
-                cmd.CommandText = "PRAGMA legacy = 4";
-                cmd.ExecuteNonQuery();
-
-                cmd.CommandText =
-                    "PRAGMA key = 'MauvaisMotDePasse'";
-                cmd.ExecuteNonQuery();
-
-                // Cette lecture doit échouer
-                cmd.CommandText =
-                    "SELECT COUNT(*) FROM sqlite_master";
-
-                cmd.ExecuteScalar();
-            }
-        }
-    }
-    catch (SqliteException)
-    {
-        mauvaisMotDePasseRefuse = true;
-    }
-
-    Console.WriteLine(
-        "Mauvais mot de passe refuse : " +
-        mauvaisMotDePasseRefuse);
-
-    if (!sqliteVisible && mauvaisMotDePasseRefuse)
-        Console.WriteLine("VERIFICATION REUSSIE");
-    else
-        Console.WriteLine("ATTENTION : VERIFICATION ECHOUEE");
-}
-
-
-            //fin test sécurité 
+//fin test sécurité 
         }
     }
 }
