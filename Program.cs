@@ -1,0 +1,206 @@
+
+using System;
+using System.Diagnostics;
+using System.IO;
+using Microsoft.Data.Sqlite;
+using SQLitePCL;
+
+namespace SQLiteBenchmark
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            bool chiffre = args.Length > 0 &&
+                           args[0].ToLower() == "cipher";
+
+            int nombrePersonnes = 2000;
+            int tailleImage = 200_000;
+
+            string chemin = chiffre
+                ? "test_cipher.db"
+                : "test_plain.db";
+
+            // Initialisation de SQLite3 Multiple Ciphers
+            Batteries_V2.Init();
+
+            // Suppression des anciennes bases
+            foreach (var f in new[] {
+                chemin,
+                chemin + "-wal",
+                chemin + "-shm"
+            })
+            {
+                if (File.Exists(f))
+                    File.Delete(f);
+            }
+
+            var builder = new SqliteConnectionStringBuilder
+            {
+                DataSource = chemin
+            };
+
+            if (chiffre)
+                builder.Password = "MotDePasseDeTest123";
+
+            string connectionString = builder.ToString();
+
+            Console.WriteLine("--------------------------------");
+            Console.WriteLine("SQLite Benchmark");
+            Console.WriteLine("--------------------------------");
+
+            Console.WriteLine("Mode : " +
+                (chiffre ? "Chiffre" : "Non chiffre"));
+
+            Console.WriteLine("Personnes : " + nombrePersonnes);
+            Console.WriteLine("Taille photo : " +
+                (tailleImage / 1000) + " Ko");
+
+            using (var con = new SqliteConnection(connectionString))
+            {
+                con.Open();
+
+                // Vérification du moteur
+                using (var cmd = con.CreateCommand())
+                {
+                    cmd.CommandText = "SELECT sqlite3mc_version()";
+                    Console.WriteLine("Moteur : " +
+                        cmd.ExecuteScalar());
+                }
+
+                // Création des tables
+                using (var cmd = con.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                    CREATE TABLE personnes (
+                        id INTEGER PRIMARY KEY,
+                        nom TEXT NOT NULL,
+                        prenom TEXT NOT NULL,
+                        Poste_fonction TEXT
+                    );
+
+                    CREATE TABLE photos (
+                        personne_id INTEGER PRIMARY KEY
+                            REFERENCES personnes(id),
+                        image BLOB NOT NULL
+                    );";
+
+                    cmd.ExecuteNonQuery();
+                }
+
+                // ---------- ECRITURE ----------
+                var random = new Random(42);
+                var sw = Stopwatch.StartNew();
+
+                using (var transaction = con.BeginTransaction())
+                {
+                    using (var cmdPersonne = con.CreateCommand())
+                    using (var cmdPhoto = con.CreateCommand())
+                    {
+                        cmdPersonne.Transaction = transaction;
+                        cmdPhoto.Transaction = transaction;
+
+                        cmdPersonne.CommandText =
+                            @"INSERT INTO personnes
+                            (id, nom, prenom, Poste_fonction)
+                            VALUES ($id, $nom, $prenom, $poste)";
+
+                        var pId = cmdPersonne.Parameters.Add(
+                            "$id", SqliteType.Integer);
+                        var pNom = cmdPersonne.Parameters.Add(
+                            "$nom", SqliteType.Text);
+                        var pPrenom = cmdPersonne.Parameters.Add(
+                            "$prenom", SqliteType.Text);
+                        var pPoste = cmdPersonne.Parameters.Add(
+                            "$poste", SqliteType.Text);
+
+                        cmdPhoto.CommandText =
+                            @"INSERT INTO photos
+                            (personne_id, image)
+                            VALUES ($id, $image)";
+
+                        var phId = cmdPhoto.Parameters.Add(
+                            "$id", SqliteType.Integer);
+                        var phImage = cmdPhoto.Parameters.Add(
+                            "$image", SqliteType.Blob);
+
+                        for (int i = 1; i <= nombrePersonnes; i++)
+                        {
+                            pId.Value = i;
+                            pNom.Value = "Nom" + i;
+                            pPrenom.Value = "Prenom" + i;
+                            pPoste.Value =
+                                "Description de poste de test.";
+
+                            cmdPersonne.ExecuteNonQuery();
+
+                            byte[] image = new byte[tailleImage];
+                            random.NextBytes(image);
+
+                            phId.Value = i;
+                            phImage.Value = image;
+
+                            cmdPhoto.ExecuteNonQuery();
+                        }
+                    }
+
+                    transaction.Commit();
+                }
+
+                sw.Stop();
+
+                Console.WriteLine(
+                    "Ecriture : " + sw.ElapsedMilliseconds + " ms");
+
+                // ---------- LECTURE ----------
+                sw.Restart();
+
+                long octetsLus = 0;
+
+                using (var cmd = con.CreateCommand())
+                {
+                    cmd.CommandText = "SELECT image FROM photos";
+
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            byte[] data = (byte[])reader["image"];
+                            octetsLus += data.Length;
+                        }
+                    }
+                }
+
+                sw.Stop();
+
+                Console.WriteLine(
+                    "Lecture : " + sw.ElapsedMilliseconds +
+                    " ms (" + (octetsLus / 1000000) + " Mo)");
+
+                // ---------- RECHERCHE ----------
+                sw.Restart();
+
+                int trouvees;
+
+                using (var cmd = con.CreateCommand())
+                {
+                    cmd.CommandText =
+                        "SELECT COUNT(*) FROM personnes " +
+                        "WHERE nom LIKE 'Nom1%'";
+
+                    trouvees = Convert.ToInt32(
+                        cmd.ExecuteScalar());
+                }
+
+                sw.Stop();
+
+                Console.WriteLine(
+                    "Recherche : " + trouvees + " resultats, " +
+                    sw.ElapsedMilliseconds + " ms");
+
+                Console.WriteLine("--------------------------------");
+                Console.WriteLine("TEST TERMINE");
+            }
+        }
+    }
+}
