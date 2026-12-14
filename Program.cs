@@ -229,10 +229,14 @@ if (chiffre)
     // Test 1 : vérifier l'en-tête du fichier
     byte[] header = new byte[16];
 
-    using (var fs = File.OpenRead(chemin))
-    {
-        fs.Read(header, 0, header.Length);
-    }
+    using (var fs = new FileStream(
+    chemin,
+    FileMode.Open,
+    FileAccess.Read,
+    FileShare.ReadWrite | FileShare.Delete))
+{
+    fs.Read(header, 0, header.Length);
+}
 
     string signature = Encoding.ASCII.GetString(header);
 
