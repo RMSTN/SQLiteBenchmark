@@ -25,3 +25,10 @@ jobs:
 
       - name: Tester SQLite chiffre
         run: .\bin\Release\net472\SQLiteBenchmark.exe cipher
+
+      - name: Recuperer image exemple
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-exemple
+          path: photo_exemple.png
+          retention-days: 1
