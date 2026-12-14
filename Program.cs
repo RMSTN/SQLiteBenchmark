@@ -1,4 +1,4 @@
-
+using System.Drawing;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -291,6 +291,61 @@ if (chiffre)
         Console.WriteLine("ATTENTION : VERIFICATION ECHOUEE") ;
 }
 //fin test sécurité 
+            // ---------- GENERATION IMAGE EXEMPLE ----------
+using (var con = new SqliteConnection(connectionString))
+{
+    con.Open();
+
+    if (chiffre)
+    {
+        using (var cmd = con.CreateCommand())
+        {
+            cmd.CommandText = @"
+                PRAGMA cipher = 'sqlcipher';
+                PRAGMA legacy = 4;
+                PRAGMA key = 'MotDePasseDeTest123';
+            ";
+            cmd.ExecuteNonQuery();
         }
     }
+
+    using (var cmd = con.CreateCommand())
+    {
+        cmd.CommandText =
+            "SELECT image FROM photos WHERE personne_id = 1";
+
+        byte[] donnees = (byte[])cmd.ExecuteScalar();
+
+        CreerImageAleatoire("photo_exemple.png", donnees);
+
+        Console.WriteLine("Image exemple créée : photo_exemple.png");
+    }
+}
+            //fin création image
+        }
+    }
+
+    //création png
+    static void CreerImageAleatoire(string cheminImage, byte[] donnees)
+{
+    using (var bitmap = new Bitmap(200, 200))
+    {
+        for (int y = 0; y < 200; y++)
+        {
+            for (int x = 0; x < 200; x++)
+            {
+                int index = (y * 200 + x) % donnees.Length;
+
+                int r = donnees[index];
+                int g = donnees[(index + 1) % donnees.Length];
+                int b = donnees[(index + 2) % donnees.Length];
+
+                bitmap.SetPixel(x, y, Color.FromArgb(r, g, b));
+            }
+        }
+
+        bitmap.Save(cheminImage,
+            System.Drawing.Imaging.ImageFormat.Png);
+    }
+}
 }
