@@ -337,30 +337,32 @@ foreach (var f in new[]
 
 Console.WriteLine("Base de données supprimée.");
             //fin nettoyage de la base 
-        }
-    }
+                    Console.WriteLine("Base de données supprimée.");
+        } // Fin Main
 
-    //création png
-    static void CreerImageAleatoire(string cheminImage, byte[] donnees)
-{
-    using (var bitmap = new Bitmap(200, 200))
-    {
-        for (int y = 0; y < 200; y++)
+        // Création PNG à partir des données aléatoires
+        static void CreerImageAleatoire(string cheminImage, byte[] donnees)
         {
-            for (int x = 0; x < 200; x++)
+            using (var bitmap = new Bitmap(200, 200))
             {
-                int index = (y * 200 + x) % donnees.Length;
+                for (int y = 0; y < 200; y++)
+                {
+                    for (int x = 0; x < 200; x++)
+                    {
+                        int index = (y * 200 + x) % donnees.Length;
 
-                int r = donnees[index];
-                int g = donnees[(index + 1) % donnees.Length];
-                int b = donnees[(index + 2) % donnees.Length];
+                        int r = donnees[index];
+                        int g = donnees[(index + 1) % donnees.Length];
+                        int b = donnees[(index + 2) % donnees.Length];
 
-                bitmap.SetPixel(x, y, Color.FromArgb(r, g, b));
+                        bitmap.SetPixel(x, y, Color.FromArgb(r, g, b));
+                    }
+                }
+
+                bitmap.Save(
+                    cheminImage,
+                    System.Drawing.Imaging.ImageFormat.Png);
             }
-        }
-
-        bitmap.Save(cheminImage,
-            System.Drawing.Imaging.ImageFormat.Png);
-    }
-}
-}
+        } // Fin fonction PNG
+    } // Fin classe Program
+} // Fin namespace
