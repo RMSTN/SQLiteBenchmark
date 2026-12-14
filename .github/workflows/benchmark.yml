@@ -21,7 +21,7 @@ jobs:
         run: dotnet build SQLiteBenchmark.csproj -c Release
 
       - name: Tester SQLite classique
-        run: dotnet run --project SQLiteBenchmark.csproj -c Release --no-build -- plain
+        run: .\bin\Release\net472\SQLiteBenchmark.exe plain
 
       - name: Tester SQLite chiffre
-        run: dotnet run --project SQLiteBenchmark.csproj -c Release --no-build -- cipher
+        run: .\bin\Release\net472\SQLiteBenchmark.exe cipher
