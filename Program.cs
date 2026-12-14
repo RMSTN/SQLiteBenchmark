@@ -322,6 +322,21 @@ using (var con = new SqliteConnection(connectionString))
     }
 }
             //fin création image
+
+            // ---------- SUPPRESSION DES BASES ----------
+foreach (var f in new[]
+{
+    chemin,
+    chemin + "-wal",
+    chemin + "-shm"
+})
+{
+    if (File.Exists(f))
+        File.Delete(f);
+}
+
+Console.WriteLine("Base de données supprimée.");
+            //fin nettoyage de la base 
         }
     }
 
