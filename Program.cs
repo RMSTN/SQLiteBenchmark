@@ -319,10 +319,10 @@ using (var con = new SqliteConnection(connectionString))
         CreerImageAleatoire("photo_exemple.png", donnees);
 
         Console.WriteLine("Image exemple créée : photo_exemple.png");
-        using (var cmd = con.CreateCommand())
+        using (var cmdt = con.CreateCommand())
         {
-         cmd.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
-         cmd.ExecuteNonQuery();
+         cmdt.CommandText = "PRAGMA wal_checkpoint(TRUNCATE);";
+         cmdt.ExecuteNonQuery();
         }
     }
 }
