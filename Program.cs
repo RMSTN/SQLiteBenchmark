@@ -40,8 +40,8 @@ namespace SQLiteBenchmark
                 DataSource = chemin
             };
 
-            if (chiffre)
-                builder.Password = "MotDePasseDeTest123";
+            //if (chiffre)
+            //    builder.Password = "MotDePasseDeTest123";
 
             string connectionString = builder.ToString();
 
@@ -59,6 +59,22 @@ namespace SQLiteBenchmark
             using (var con = new SqliteConnection(connectionString))
             {
                 con.Open();
+
+              // Activation du chiffrement SQLCipher.
+if (chiffre)
+{
+    using (var keyCmd = con.CreateCommand())
+    {
+        keyCmd.CommandText = @"
+            PRAGMA cipher = 'sqlcipher';
+            PRAGMA legacy = 4;
+            PRAGMA key = 'MotDePasseDeTest123';
+        ";
+
+        keyCmd.ExecuteNonQuery();
+    }
+}
+
 
                 // Vérification du moteur
                 using (var cmd = con.CreateCommand())
