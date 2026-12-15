@@ -13,6 +13,8 @@ namespace SQLiteBenchmark
     {
         static void Main(string[] args)
         {
+            StringBuilder rapport = new StringBuilder();
+            
             bool chiffre = args.Length > 0 &&
                            args[0].ToLower() == "cipher";
 
