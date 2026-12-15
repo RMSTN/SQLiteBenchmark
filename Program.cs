@@ -344,6 +344,15 @@ Console.WriteLine("Base de données supprimée.");
             //fin nettoyage de la base 
                     Console.WriteLine("Base de données supprimée.");
         
+            rapport.AppendLine("=== BENCHMARK SQLITE ===");
+rapport.AppendLine("Mode : " + (args.Length > 0 ? args[0] : "normal"));
+rapport.AppendLine("Personnes : " + nombrePersonnes);
+rapport.AppendLine("Taille photo : " + (tailleImage / 1000) + " Ko");
+rapport.AppendLine("Moteur : SQLite3 Multiple Ciphers 2.8.0");
+rapport.AppendLine("Ecriture : " + tempsEcriture + " ms");
+rapport.AppendLine("Lecture : " + tempsLecture + " ms");
+rapport.AppendLine("Recherche : " + tempsRecherche + " ms");
+rapport.AppendLine();
             File.AppendAllText(
            "rapport_benchmark.txt",
             rapport.ToString(),
