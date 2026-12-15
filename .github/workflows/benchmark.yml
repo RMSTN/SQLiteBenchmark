@@ -46,6 +46,10 @@ jobs:
       - name: Compiler le projet net472
         run: dotnet build SQLiteBenchmark.csproj -c Release
 
+      - name: Initialiser rapport
+        shell: pwsh
+        run: Remove-Item rapport_benchmark.txt -ErrorAction SilentlyContinue
+
       - name: Tester SQLite classique
         run: .\bin\Release\net472\SQLiteBenchmark.exe plain
 
