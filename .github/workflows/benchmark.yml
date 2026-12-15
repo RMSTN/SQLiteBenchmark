@@ -16,7 +16,23 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+          
+      - name: Informations système
+        shell: pwsh
+        run: |
+          Write-Host "===== SYSTEME ====="
+          Get-ComputerInfo | Select-Object WindowsProductName, WindowsVersion, OsArchitecture
 
+          Write-Host "===== PROCESSEUR ====="
+          Get-CimInstance Win32_Processor | Select-Object Name
+
+          Write-Host "===== RAM ====="
+          Get-CimInstance Win32_ComputerSystem |
+            Select-Object @{Name="RAM_Go";Expression={[math]::Round($_.TotalPhysicalMemory/1GB,2)}}
+
+          Write-Host "===== ESPACE DISQUE ====="
+          Get-PSDrive C
+          
       - name: Compiler le projet net472
         run: dotnet build SQLiteBenchmark.csproj -c Release
 
