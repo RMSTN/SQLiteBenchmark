@@ -5,6 +5,7 @@ using System.IO;
 using Microsoft.Data.Sqlite;
 using SQLitePCL;
 using System.Text;
+using System.Collections.Generic;
 
 namespace SQLiteBenchmark
 {
