@@ -56,6 +56,30 @@ jobs:
       - name: Tester SQLite chiffre
         run: .\bin\Release\net472\SQLiteBenchmark.exe cipher
 
+        
+      - name: Ajouter informations système au rapport
+        shell: pwsh
+        run: |
+          Add-Content rapport_benchmark.txt ""
+          Add-Content rapport_benchmark.txt "=== ENVIRONNEMENT DU RUNNER ==="
+          Add-Content rapport_benchmark.txt "OS : $([System.Runtime.InteropServices.RuntimeInformation]::OSDescription)"
+          Add-Content rapport_benchmark.txt "Architecture : $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)"
+          $cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1 -ExpandProperty Name)
+          Add-Content rapport_benchmark.txt "CPU : $cpu"
+          $ram = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory
+          Add-Content rapport_benchmark.txt "RAM totale : $([math]::Round($ram / 1GB, 2)) Go"
+          $disk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='C:'"
+          Add-Content rapport_benchmark.txt "Disque C total : $([math]::Round($disk.Size / 1GB, 2)) Go"
+          Add-Content rapport_benchmark.txt "Disque C libre : $([math]::Round($disk.FreeSpace / 1GB, 2)) Go"
+
+      - name: Publier rapport benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-benchmark
+          path: rapport_benchmark.txt
+          retention-days: 7
+
+
       - name: Recuperer image exemple
         uses: actions/upload-artifact@v4
         with:
