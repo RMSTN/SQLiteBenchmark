@@ -341,6 +341,12 @@ foreach (var f in new[]
 Console.WriteLine("Base de données supprimée.");
             //fin nettoyage de la base 
                     Console.WriteLine("Base de données supprimée.");
+        
+            File.AppendAllText(
+           "rapport_benchmark.txt",
+            rapport.ToString(),
+            Encoding.UTF8
+            );
         } // Fin Main
 
         // Création PNG à partir des données aléatoires
