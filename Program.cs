@@ -14,6 +14,9 @@ namespace SQLiteBenchmark
         static void Main(string[] args)
         {
             StringBuilder rapport = new StringBuilder();
+            long tempsEcriture = 0;
+            long tempsLecture = 0;
+            long tempsRecherche = 0;
             
             bool chiffre = args.Length > 0 &&
                            args[0].ToLower() == "cipher";
@@ -172,6 +175,8 @@ if (chiffre)
                 Console.WriteLine(
                     "Ecriture : " + sw.ElapsedMilliseconds + " ms");
 
+               tempsEcriture = sw.ElapsedMilliseconds;
+                
                 // ---------- LECTURE ----------
                 sw.Restart();
 
@@ -197,6 +202,8 @@ if (chiffre)
                     "Lecture : " + sw.ElapsedMilliseconds +
                     " ms (" + (octetsLus / 1000000) + " Mo)");
 
+                tempsLecture = sw.ElapsedMilliseconds;
+                
                 // ---------- RECHERCHE ----------
                 sw.Restart();
 
@@ -217,7 +224,9 @@ if (chiffre)
                 Console.WriteLine(
                     "Recherche : " + trouvees + " resultats, " +
                     sw.ElapsedMilliseconds + " ms");
-
+                
+                tempsRecherche = sw.ElapsedMilliseconds;
+                
                 Console.WriteLine("--------------------------------");
                 Console.WriteLine("TEST TERMINE");
             }
