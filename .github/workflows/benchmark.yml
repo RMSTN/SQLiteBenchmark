@@ -95,6 +95,17 @@ jobs:
 
           Write-Host "Toutes les dépendances NuGet ont été téléchargées."
 
+      - name: Vérifier dépendances hors ligne
+        shell: pwsh
+        run: |
+          Write-Host "===== PACKAGES NUGET ====="
+          Get-ChildItem nuget-offline -Filter *.nupkg |
+            ForEach-Object {
+              Write-Host "$($_.Name) - $([math]::Round($_.Length / 1KB, 2)) Ko"
+            }
+
+          $count = (Get-ChildItem nuget-offline -Filter *.nupkg).Count
+          Write-Host "Nombre total de packages : $count"
         
       - name: Ajouter informations système au rapport
         shell: pwsh
