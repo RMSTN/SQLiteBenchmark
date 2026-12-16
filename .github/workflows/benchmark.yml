@@ -107,6 +107,45 @@ jobs:
           $count = (Get-ChildItem nuget-offline -Filter *.nupkg).Count
           Write-Host "Nombre total de packages : $count"
 
+      
+      - name: Creer ZIP du projet hors ligne
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path SQLiteBenchmark-Offline | Out-Null
+
+          Copy-Item Program.cs SQLiteBenchmark-Offline/
+          Copy-Item SQLiteBenchmark.csproj SQLiteBenchmark-Offline/
+          Copy-Item packages.lock.json SQLiteBenchmark-Offline/
+          Copy-Item nuget-offline SQLiteBenchmark-Offline/ -Recurse
+
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="Offline" value="./nuget-offline" />
+            </packageSources>
+          </configuration>
+          '@ | Set-Content SQLiteBenchmark-Offline/NuGet.Config -Encoding UTF8
+
+          @'
+          SQLITEBENCHMARK - VERSION HORS LIGNE
+
+          1. Extraire tous les fichiers dans un dossier.
+          2. Installer le SDK .NET compatible et le Developer Pack .NET Framework 4.7.2.
+          3. Ouvrir un terminal dans ce dossier.
+          4. Restaurer les dépendances :
+             dotnet restore SQLiteBenchmark.csproj --configfile NuGet.Config
+          5. Compiler :
+             dotnet build SQLiteBenchmark.csproj -c Release --no-restore
+
+          Les packages NuGet sont dans le dossier nuget-offline.
+          Aucune connexion Internet n'est nécessaire pour leur restauration.
+          '@ | Set-Content SQLiteBenchmark-Offline/README.txt -Encoding UTF8
+
+          Compress-Archive -Path SQLiteBenchmark-Offline/* -DestinationPath SQLiteBenchmark-Offline.zip -Force
+
+      
       - name: Publier ZIP du projet hors ligne
         uses: actions/upload-artifact@v4
         with:
