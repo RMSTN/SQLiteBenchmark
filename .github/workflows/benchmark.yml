@@ -56,6 +56,45 @@ jobs:
       - name: Tester SQLite chiffre
         run: .\bin\Release\net472\SQLiteBenchmark.exe cipher
 
+    
+      - name: Télécharger dépendances NuGet hors ligne
+        shell: pwsh
+        run: |
+          $lock = Get-Content packages.lock.json -Raw | ConvertFrom-Json
+
+          New-Item -ItemType Directory -Force -Path nuget-offline | Out-Null
+
+          $packages = @{}
+
+          foreach ($framework in $lock.dependencies.PSObject.Properties) {
+            foreach ($package in $framework.Value.PSObject.Properties) {
+              $version = $package.Value.resolved
+
+              if ($version) {
+                $key = "$($package.Name)|$version"
+                $packages[$key] = @{
+                  Id = $package.Name
+                  Version = $version
+                }
+              }
+            }
+          }
+
+          foreach ($package in $packages.Values) {
+            $id = $package.Id.ToLowerInvariant()
+            $version = $package.Version.ToLowerInvariant()
+
+            $url = "https://api.nuget.org/v3-flatcontainer/$id/$version/$id.$version.nupkg"
+
+            $destination = "nuget-offline/$id.$version.nupkg"
+
+            Write-Host "Téléchargement : $id $version"
+
+            Invoke-WebRequest -Uri $url -OutFile $destination
+          }
+
+          Write-Host "Toutes les dépendances NuGet ont été téléchargées."
+
         
       - name: Ajouter informations système au rapport
         shell: pwsh
