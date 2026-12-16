@@ -106,6 +106,13 @@ jobs:
 
           $count = (Get-ChildItem nuget-offline -Filter *.nupkg).Count
           Write-Host "Nombre total de packages : $count"
+
+      - name: Publier ZIP du projet hors ligne
+        uses: actions/upload-artifact@v4
+        with:
+          name: SQLiteBenchmark-Offline
+          path: SQLiteBenchmark-Offline.zip
+          retention-days: 7
         
       - name: Ajouter informations système au rapport
         shell: pwsh
