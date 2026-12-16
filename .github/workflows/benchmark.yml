@@ -118,6 +118,35 @@ jobs:
           Copy-Item packages.lock.json SQLiteBenchmark-Offline/
           Copy-Item nuget-offline SQLiteBenchmark-Offline/ -Recurse
 
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+          $package = ".\nuget-offline\sqlite3mc.pclraw.lib.2.8.0.nupkg"
+
+          $zip = [IO.Compression.ZipFile]::OpenRead($package)
+
+          try {
+              $entry = $zip.GetEntry("runtimes/win-x64/native/sqlite3mc.dll")
+
+              if ($null -eq $entry) {
+              throw "DLL sqlite3mc.dll introuvable dans le package NuGet."
+              }
+
+           $destination = "SQLiteBenchmark-Offline/native/win-x64"
+
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+          [IO.Compression.ZipFileExtensions]::ExtractToFile(
+          $entry,
+          "$destination/sqlite3mc.dll",
+           $true
+           )
+          }
+          finally {
+                   $zip.Dispose()
+                  }
+
+           Write-Host "DLL native x64 intégrée au projet hors ligne."   
+
           @'
           <?xml version="1.0" encoding="utf-8"?>
           <configuration>
