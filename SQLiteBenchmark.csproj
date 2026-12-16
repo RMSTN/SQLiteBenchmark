@@ -22,5 +22,10 @@
     <PackageReference Include="SQLite3MC.PCLRaw.bundle"
                       Version="2.8.0" />
   </ItemGroup>
-
+<ItemGroup>
+  <Content Include="native\win-x64\sqlite3mc.dll">
+    <Link>sqlite3mc.dll</Link>
+    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+  </Content>
+</ItemGroup>
 </Project>
