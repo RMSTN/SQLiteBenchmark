@@ -42,6 +42,43 @@ jobs:
               "Disque C : libre $([math]::Round($_.FreeSpace / 1GB, 2)) Go"
             }
 
+      - name: Extraire DLL SQLite3MC
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+          $package = "nuget-offline\sqlite3mc.pclraw.lib.2.8.0.nupkg"
+
+          New-Item -ItemType Directory -Force -Path "nuget-offline" | Out-Null
+
+          # Télécharger le package natif nécessaire
+          if (!(Test-Path $package)) {
+            $url = "https://api.nuget.org/v3-flatcontainer/sqlite3mc.pclraw.lib/2.8.0/sqlite3mc.pclraw.lib.2.8.0.nupkg"
+            Invoke-WebRequest -Uri $url -OutFile $package
+          }
+
+          $zip = [IO.Compression.ZipFile]::OpenRead($package)
+
+          try {
+            $entry = $zip.GetEntry("runtimes/win-x64/native/sqlite3mc.dll")
+
+            if ($null -eq $entry) {
+              throw "DLL x64 introuvable."
+            }
+
+            New-Item -ItemType Directory -Force -Path "native\win-x64" | Out-Null
+
+            [IO.Compression.ZipFileExtensions]::ExtractToFile(
+              $entry,
+              "native\win-x64\sqlite3mc.dll",
+              $true
+            )
+          }
+          finally {
+            $zip.Dispose()
+          }
+
+          Write-Host "DLL SQLite3MC extraite avec succès."
           
       - name: Compiler le projet net472
         run: dotnet build SQLiteBenchmark.csproj -c Release
